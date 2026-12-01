@@ -37,6 +37,7 @@ Releases/
 *.csproj
 *.csproj.user
 *.sln
+*.slnx
 
 *.bak
 **/input.txt
