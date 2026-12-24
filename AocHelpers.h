@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <iostream>
 #include <string>
-#include <vector>
+#include <unordered_set>
 
 long long base10digitCount(long long n) {
     return static_cast<long long>(std::log10(n)) + 1;
@@ -98,6 +98,10 @@ public:
     bool operator!=(const Point& other) const {
         return !(*this == other);
     }
+
+    bool operator<(const Point& other) const {
+        return coords < other.coords;
+    }
 };
 
 std::vector<std::string> padInput(const std::vector<std::string>& input, char paddingChar = '#', int paddingThickness = 1) {
@@ -120,8 +124,9 @@ std::vector<std::string> padInput(const std::vector<std::string>& input, char pa
     return padded;
 }
 
+namespace std {
 template<>
-struct std::hash<Point> {
+struct hash<Point> {
     size_t operator()(const Point& p) const {
         size_t seed = 0;
 
@@ -131,5 +136,21 @@ struct std::hash<Point> {
                 + (seed << 6)
                 + (seed >> 2);
         return seed;
+    }
+};
+}
+
+struct PointSetHash {
+    size_t operator()(const std::unordered_set<Point>& points) const {
+        size_t xorHash = 0;
+        size_t sumHash = 0;
+
+        for (const Point& point : points) {
+            const size_t h = std::hash<Point>{}(point);
+            xorHash ^= h;
+            sumHash += h;
+        }
+
+        return xorHash ^ (sumHash << 1) ^ (points.size() << 2);
     }
 };
